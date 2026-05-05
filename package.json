@@ -1,0 +1,29 @@
+{
+  "name": "cursor-openai-bridge",
+  "version": "0.1.0",
+  "description": "Unofficial local bridge for Cursor and other OpenAI-compatible clients backed by the Responses API.",
+  "type": "module",
+  "private": false,
+  "bin": {
+    "cursor-openai-bridge": "./index.mjs"
+  },
+  "scripts": {
+    "start": "node ./index.mjs",
+    "run": "bash ./scripts/run.sh",
+    "dev": "LOG_REQUESTS=1 LOG_BODIES=1 LOG_STREAM_EVENTS=1 bash ./scripts/run.sh",
+    "check": "node --check ./index.mjs && for file in ./src/*.mjs; do node --check \"$file\"; done",
+    "ctl": "bash ./scripts/bridge-ctl.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "cursor",
+    "openai",
+    "responses-api",
+    "proxy",
+    "bridge",
+    "sse"
+  ],
+  "license": "MIT"
+}
