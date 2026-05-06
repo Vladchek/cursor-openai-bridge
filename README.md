@@ -55,6 +55,32 @@ npm run run
 
 By default the bridge listens on `http://127.0.0.1:4141/v1`.
 
+## Using with Cursor
+
+If you plug this bridge into Cursor through the custom OpenAI base URL setting, do not expect `http://127.0.0.1:4141/v1` or `http://localhost:4141/v1` to work reliably.
+
+In practice, Cursor needs a publicly reachable HTTPS endpoint for that integration path. A local-only URL is still useful for manual testing with `curl`, for health checks, and for other clients that run directly on the same machine, but Cursor itself usually needs one of these:
+
+- a public domain with HTTPS
+- a tunnel URL such as `cloudflared` or `ngrok`
+- a reverse proxy on a public VPS
+
+Recommended setup for Cursor:
+
+1. Run the bridge locally.
+2. Expose it through a public HTTPS endpoint.
+3. In Cursor, set the base URL to that public endpoint ending with `/v1`.
+4. Put `BRIDGE_AUTH_TOKEN` into Cursor's API key field.
+
+Example:
+
+```text
+Base URL: https://your-bridge.example.com/v1
+API key:  <your BRIDGE_AUTH_TOKEN>
+```
+
+If you are exposing the bridge beyond localhost, switch `HOST` to `0.0.0.0` and place TLS/authentication in front of it if your tunnel or proxy does not already do that for you.
+
 ## Core environment variables
 
 - `UPSTREAM_API_KEY` - preferred upstream key for any OpenAI-compatible provider
@@ -98,6 +124,22 @@ bash ./scripts/bridge-ctl.sh stop
 ```
 
 Runtime state is stored under `.bridge/`.
+
+## Public endpoint checklist
+
+For a Cursor-facing deployment, this is the shortest path:
+
+```bash
+HOST=0.0.0.0 PORT=4141 bash ./scripts/run.sh
+```
+
+Then expose the bridge with one of the following:
+
+- `cloudflared tunnel`
+- `ngrok http 4141`
+- your own reverse proxy such as Caddy or Nginx
+
+Make sure the final external URL points to `/v1`, not directly to `/chat/completions`.
 
 ## Smoke test
 
